@@ -518,6 +518,7 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
 </section>
 <!--/EV:nikah-->
 
+<!--EV:walima-->
 <!-- ================= 8 · CHAPTER III · WALIMA ================= -->
 <section class="silk">
   <div class="wrap">
@@ -538,6 +539,7 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
     </article>
   </div>
 </section>
+<!--/EV:walima-->
 
 <!-- ================= 10 · RSVP ================= -->
 <section class="velvet rsvp" id="rsvp">
@@ -554,7 +556,7 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
         <!--EV:haldi--><label><input type="checkbox" value="Haldi" checked> Haldi</label><!--/EV:haldi-->
         <!--EV:sangeet--><label><input type="checkbox" value="Sangeet & Dinner" checked> Sangeet</label><!--/EV:sangeet-->
         <!--EV:nikah--><label><input type="checkbox" value="Nikah" checked> Nikah</label><!--/EV:nikah-->
-        <label><input type="checkbox" value="Walima" checked> Walima</label>
+        <!--EV:walima--><label><input type="checkbox" value="Walima" checked> Walima</label><!--/EV:walima-->
       </div>
       <label for="r-count">number of guests</label>
       <select id="r-count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8+</option></select>
@@ -595,6 +597,8 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
   const CONFIG = {
     whatsapp: '919883232127',
     formUrl: '',  // paste the Google Form link here to show the second RSVP button
+    sheet: '',    // Apps Script web-app URL; when set, every WhatsApp RSVP is also saved to the sheet
+    version: 'S1',
     nikah: '2027-01-15T19:00:00+05:30'
   };
   const $ = id => document.getElementById(id);
@@ -685,6 +689,12 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
       + 'Attending: ' + (events.length ? events.join(', ') : 'Unable to attend') + '\n'
       + 'Guests: ' + $('r-count').value + '\n\n'
       + 'Duas and congratulations!';
+    if (CONFIG.sheet) {
+      fetch(CONFIG.sheet, { method: 'POST', mode: 'no-cors', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ name, attending: events.length ? events.join(', ') : 'Unable to attend',
+          guests: $('r-count').value, version: CONFIG.version }) }).catch(() => {});
+    }
     window.open('https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg), '_blank');
   });
 })();

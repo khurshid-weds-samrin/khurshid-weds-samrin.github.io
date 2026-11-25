@@ -10,15 +10,15 @@
 <!-- Open Graph (WhatsApp preview) -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Khurshid & Samrin · Nikah Invitation">
-<meta property="og:description" content="15 &amp; 16 January 2027 · Kolkata · With the blessings of Allah, you are cordially invited.">
+<meta property="og:description" content="15 January 2027 · Kolkata · With the blessings of Allah, you are cordially invited.">
 <meta property="og:url" content="https://khurshid-weds-samrin.github.io/S2/">
-<meta property="og:image" content="https://khurshid-weds-samrin.github.io/assets/v3/og-cover-15-16-v8.jpg">
-<meta property="og:image:secure_url" content="https://khurshid-weds-samrin.github.io/assets/v3/og-cover-15-16-v8.jpg">
+<meta property="og:image" content="https://khurshid-weds-samrin.github.io/assets/v3/og-cover-15-v8.jpg">
+<meta property="og:image:secure_url" content="https://khurshid-weds-samrin.github.io/assets/v3/og-cover-15-v8.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://khurshid-weds-samrin.github.io/assets/v3/og-cover-15-16-v8.jpg">
+<meta name="twitter:image" content="https://khurshid-weds-samrin.github.io/assets/v3/og-cover-15-v8.jpg">
 <link rel="icon" href="assets/v3/seal.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -388,7 +388,7 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
       <img class="emblem seq" style="--d:6.1s" src="assets/v3/icons/crescent.svg" alt="">
       <div class="foot seq" style="--d:6.4s">
         <div class="orn" style="margin:0 auto"><i></i></div>
-        <p class="days">15<span></span>16</p>
+        <p class="days">15</p>
         <p class="month">january 2027</p>
       </div>
     </div>
@@ -477,27 +477,6 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
 </section>
 <!--/EV:nikah-->
 
-<!-- ================= 8 · CHAPTER III · WALIMA ================= -->
-<section class="silk">
-  <div class="wrap">
-    <p class="chapter reveal">Chapter II</p>
-    <h2 class="reveal">Dawat-e-Walima</h2>
-    <p class="lede reveal">A Sunnah of gratitude, shared with those we love</p>
-    <article class="card reveal">
-      <div class="scene unveil"><video class="loop" muted loop playsinline preload="none" poster="assets/v3/walima.webp" data-src="assets/v3/video/walima-v4.mp4" aria-label="Painting of the Walima reception"></video></div>
-      <div class="body">
-        <img class="icon" src="assets/v3/icons/chandelier.svg" alt="" style="width:64px;margin-bottom:6px" loading="lazy">
-        <h3>Walima Reception</h3>
-        <p class="when"><b>8:00 PM onwards</b> · Saturday, 16 January 2027</p>
-        <div class="venue"><img src="assets/v3/icons/pavilion.svg" alt="" loading="lazy"><div><b>The Meadows</b><span>P.C. Chandra Garden, Kolkata</span></div></div>
-        <div class="actions">
-          <a class="btn" href="https://share.google/U9yAvLB5n7GPAkXeE" target="_blank" rel="noopener">directions</a>
-        </div>
-      </div>
-    </article>
-  </div>
-</section>
-
 <!-- ================= 10 · RSVP ================= -->
 <section class="velvet rsvp" id="rsvp">
   <div class="edge top"></div>
@@ -511,7 +490,6 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
       <label>attending</label>
       <div class="checks">
         <!--EV:nikah--><label><input type="checkbox" value="Nikah" checked> Nikah</label><!--/EV:nikah-->
-        <label><input type="checkbox" value="Walima" checked> Walima</label>
       </div>
       <label for="r-count">number of guests</label>
       <select id="r-count"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8+</option></select>
@@ -552,6 +530,8 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
   const CONFIG = {
     whatsapp: '919883232127',
     formUrl: '',  // paste the Google Form link here to show the second RSVP button
+    sheet: '',    // Apps Script web-app URL; when set, every WhatsApp RSVP is also saved to the sheet
+    version: 'S2',
     nikah: '2027-01-15T19:00:00+05:30'
   };
   const $ = id => document.getElementById(id);
@@ -642,6 +622,12 @@ footer{text-align:center;padding:26px 20px max(30px,env(safe-area-inset-bottom))
       + 'Attending: ' + (events.length ? events.join(', ') : 'Unable to attend') + '\n'
       + 'Guests: ' + $('r-count').value + '\n\n'
       + 'Duas and congratulations!';
+    if (CONFIG.sheet) {
+      fetch(CONFIG.sheet, { method: 'POST', mode: 'no-cors', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ name, attending: events.length ? events.join(', ') : 'Unable to attend',
+          guests: $('r-count').value, version: CONFIG.version }) }).catch(() => {});
+    }
     window.open('https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(msg), '_blank');
   });
 })();
